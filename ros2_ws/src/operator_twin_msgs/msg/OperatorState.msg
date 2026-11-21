@@ -1,10 +1,11 @@
-# OperatorState.msg .
-#Defines the structure of the Operator Awareness model that will be published by the /awareness_state node in /operator_states at 20Hz
-int32 agent_id #hunav_msgs/Agent id
+# OperatorState.msg
+# Defines the structure of the Operator Awareness model published by the /awareness_state node in /operator_states.
+# Published at the node's 'rate' parameter (20 Hz by default), using the operator and robot poses read from TF.
+int32 agent_id          # Operator id, assigned by order in the 'operator_frames' parameter (starting at 'first_operator_id')
 int32 robot_id
-float32 awareness # A, is the probability that the operator is aware of the robot given its exposure history.
-bool visual_evidence # a(t). Binary indicator of whether the robot is present in the operator's frontal half-plane and there's no occlusion. It's boolean as this model treats visual evidence as binary. 
-float32 head_yaw # rad 
-float32 relative_angle # rad. Angle between the head yaw and the direction of the robot's centroid. It's positive in the anti-clockwise sense. 
-float32 distance # m
-bool occluded # Raycasts to detect whether a physical object carrying a collider lies between the operator's head and the robot. It's true when no points of the robot are visible from the operator's head; false if at least one is.
+float32 awareness       # A in [0, 1]. Probability that the operator is aware of the robot given its exposure history (two-state continuous-time Markov chain).
+float32 visual_evidence # V in [0, 1]. Instantaneous detection evidence: 0 if the robot is outside the field of view (fov_half_angle) or occluded; otherwise a logistic decay with distance (0.5 at d50).
+float32 head_yaw        # rad
+float32 relative_angle  # rad. Angle between the head yaw and the direction of the robot's centroid. Positive anti-clockwise.
+float32 distance        # m
+bool occluded           # From Isaac Sim raycasts: true when no point of the robot is visible from the operator's head (every ray hits another collider first); false if at least one is.
