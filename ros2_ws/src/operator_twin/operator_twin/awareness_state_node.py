@@ -2,6 +2,7 @@ import math
 import rclpy
 from rclpy.node import Node
 from rclpy.time import Time
+from sensor_msgs.msg import JointState
 from tf2_ros import Buffer, TransformListener, TransformException
 from operator_twin_msgs.msg import OperatorState, OperatorStates
 
@@ -21,6 +22,8 @@ class AwarenessStateNode(Node):
     """Publica la probabilidad de que cada operario sea consciente del robot.
 
     Entradas:  TF que publica Isaac Sim (world_frame -> operarios y robot)
+               /operator_occlusion (sensor_msgs/JointState): fraccion visible
+               del robot desde la cabeza de cada operario (raycasts en Isaac)
     Salida:    /operator_states (operator_twin_msgs/OperatorStates)
 
     Modelo: cadena de Markov de dos estados en tiempo continuo
@@ -30,7 +33,7 @@ class AwarenessStateNode(Node):
         b = lambda_dec * (1 - V)    (tasa de olvido)
         dA/dt = a * (1 - A) - b * A
 
-    V = campo_de_vision * factor_distancia * (no ocluido), en [0, 1].
+    V = campo_de_vision * factor_distancia * fraccion_visible, en [0, 1].
 
     Lanzar con use_sim_time:=true junto a Isaac Sim.
     """
@@ -59,6 +62,12 @@ class AwarenessStateNode(Node):
         self.declare_parameter("yaw_offset", 0.0)      # grados
         self.declare_parameter("rate", 20.0)           # Hz
 
+        # --- oclusion -------------------------------------------------------
+        self.declare_parameter("occlusion_topic", "/operator_occlusion")
+        # Antiguedad maxima (tiempo de simulacion) del dato de oclusion
+        # respecto a la pose del operario; si se supera, se asume visible.
+        self.declare_parameter("occlusion_timeout", 1.0)  # s
+
         # --- lectura de TF --------------------------------------------------
         self._tf_buffer = Buffer()
         self._tf_listener = TransformListener(self._tf_buffer, self)
@@ -66,11 +75,22 @@ class AwarenessStateNode(Node):
         # --- estado persistente (se conserva aunque falle una TF) ------------
         self._awareness = {}     # agent_id -> A
         self._last_stamp = {}    # agent_id -> Time de la ultima pose usada
+        self._occlusion = {}     # frame -> (fraccion visible, Time del dato)
 
-        # --- salida y ritmo -------------------------------------------------
+        # --- entradas y salida ----------------------------------------------
+        self.create_subscription(
+            JointState, self.get_parameter("occlusion_topic").value,
+            self.occlusion_callback, 10)
         self._pub = self.create_publisher(OperatorStates, "/operator_states", 10)
         rate = self.get_parameter("rate").value
         self.create_timer(1.0 / rate, self.tick)
+
+    # ------------------------------------------------------------------
+    def occlusion_callback(self, msg):
+        """Guarda la ultima fraccion visible de cada operario."""
+        stamp = Time.from_msg(msg.header.stamp)
+        for name, fraction in zip(msg.name, msg.position):
+            self._occlusion[name] = (min(1.0, max(0.0, fraction)), stamp)
 
     # ------------------------------------------------------------------
     def lookup_pose(self, frame):
@@ -135,8 +155,9 @@ class AwarenessStateNode(Node):
             head_yaw = self.compute_head_yaw(body_yaw)
             rel = wrap_angle(math.atan2(dy, dx) - head_yaw)
 
-            occluded = self.compute_occlusion(agent_id)
-            V = self.compute_visual_evidence(rel, distance, occluded)
+            fraction = self.visible_fraction(frame, stamp)
+            occluded = fraction <= 0.0
+            V = self.compute_visual_evidence(rel, distance, fraction)
             A = self.integrate(agent_id, V, dt)
 
             st = OperatorState()
@@ -164,9 +185,27 @@ class AwarenessStateNode(Node):
         return wrap_angle(body_yaw + offset)
 
     # ------------------------------------------------------------------
-    def compute_occlusion(self, agent_id):
-        # Pendiente: vendra del raycast de Isaac Sim (paso 4 de la lista).
-        return False
+    def visible_fraction(self, frame, pose_stamp):
+        """Fraccion visible del robot para este operario, en [0, 1].
+
+        Si no hay dato de oclusion, o esta desfasado mas de occlusion_timeout
+        respecto a la pose del operario, se asume visible (1.0) y se avisa.
+        """
+        entry = self._occlusion.get(frame)
+        if entry is None:
+            self.get_logger().warn(
+                f"Sin datos de oclusion para '{frame}'; se asume visible",
+                throttle_duration_sec=5.0)
+            return 1.0
+        fraction, occ_stamp = entry
+        age = abs((pose_stamp - occ_stamp).nanoseconds) * 1e-9
+        timeout = self.get_parameter("occlusion_timeout").value
+        if age > timeout:
+            self.get_logger().warn(
+                f"Oclusion de '{frame}' desfasada {age:.2f} s; se asume visible",
+                throttle_duration_sec=5.0)
+            return 1.0
+        return fraction
 
     # ------------------------------------------------------------------
     def distance_factor(self, distance):
@@ -179,13 +218,13 @@ class AwarenessStateNode(Node):
         return 1.0 / (1.0 + math.exp(z))
 
     # ------------------------------------------------------------------
-    def compute_visual_evidence(self, relative_angle, distance, occluded):
-        if occluded:
-            return 0.0
+    def compute_visual_evidence(self, relative_angle, distance, fraction):
+        if fraction <= 0.0:
+            return 0.0                    # totalmente ocluido
         half = math.radians(self.get_parameter("fov_half_angle").value)
         if abs(relative_angle) >= half:
-            return 0.0
-        return self.distance_factor(distance)
+            return 0.0                    # fuera del campo de vision
+        return self.distance_factor(distance) * fraction
 
     # ------------------------------------------------------------------
     def integrate(self, agent_id, V, dt):

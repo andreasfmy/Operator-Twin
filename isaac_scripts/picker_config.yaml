@@ -1,0 +1,317 @@
+isaacsim.replicator.agent:
+  version: 1.7.0
+  seed: 1406217923
+  environment: {base_stage_asset_path: /home/andrea/Desktop/warehouse/picking_station.usd}
+  simulation_duration: 600.0
+  character:
+    root_prim_path: /World/Characters
+    groups:
+      Picker_A:
+        num: 1
+        asset_path: Isaac/People/Characters/
+        semantic_labels:
+        - [class, character]
+        routines:
+        - stop:
+            time_range: [1.0, 1.0]
+        triggers:
+        - time_trigger:
+            time: 2.0
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Lower_Left_02]
+        - event_trigger:
+            event: Picker_A.Lower_Left_01
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Lower_Left_01]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Shelf_Lower_Left_01]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Lower_Left_01]
+        - event_trigger:
+            event: Picker_A.Lower_Left_02
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Lower_Left_02]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Shelf_Lower_Left_02]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Lower_Left_02]
+        - event_trigger:
+            event: Picker_A.Lower_Right_01
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Lower_Right_01]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Shelf_Lower_Right_01]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Lower_Right_01]
+        - event_trigger:
+            event: Picker_A.Lower_Right_02
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Lower_Right_02]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Shelf_Lower_Right_02]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Lower_Right_02]
+        - event_trigger:
+            event: Picker_A.Upper_Left_01
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Upper_Left_01]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Shelf_Upper_Left_01]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Upper_Left_01]
+        - event_trigger:
+            event: Picker_A.Upper_Left_02
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Upper_Left_02]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Shelf_Upper_Left_02]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Upper_Left_02]
+        - event_trigger:
+            event: Picker_A.Upper_Right_01
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Upper_Right_01]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Shelf_Upper_Right_01]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Upper_Right_01]
+        - event_trigger:
+            event: Picker_A.Upper_Right_02
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Upper_Right_02]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Shelf_Upper_Right_02]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_01/Wait_Upper_Right_02]
+      Picker_B:
+        num: 1
+        asset_path: Isaac/People/Characters/
+        semantic_labels:
+        - [class, character]
+        routines:
+        - stop:
+            time_range: [1.0, 1.0]
+        triggers:
+        - time_trigger:
+            time: 2.0
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Lower_Left_02]
+        - event_trigger:
+            event: Picker_B.Lower_Left_01
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Lower_Left_01]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Shelf_Lower_Left_01]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Lower_Left_01]
+        - event_trigger:
+            event: Picker_B.Lower_Left_02
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Lower_Left_02]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Shelf_Lower_Left_02]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Lower_Left_02]
+        - event_trigger:
+            event: Picker_B.Lower_Right_01
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Lower_Right_01]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Shelf_Lower_Right_01]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Lower_Right_01]
+        - event_trigger:
+            event: Picker_B.Lower_Right_02
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Lower_Right_02]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Shelf_Lower_Right_02]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Lower_Right_02]
+        - event_trigger:
+            event: Picker_B.Upper_Left_01
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Upper_Left_01]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Shelf_Upper_Left_01]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Upper_Left_01]
+        - event_trigger:
+            event: Picker_B.Upper_Left_02
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Upper_Left_02]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Shelf_Upper_Left_02]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Upper_Left_02]
+        - event_trigger:
+            event: Picker_B.Upper_Right_01
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Upper_Right_01]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Shelf_Upper_Right_01]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Upper_Right_01]
+        - event_trigger:
+            event: Picker_B.Upper_Right_02
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Upper_Right_02]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Shelf_Upper_Right_02]
+            - stop:
+                time_range: [10.0, 20.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Aisle_02/Wait_Upper_Right_02]
+      Receiver:
+        num: 1
+        asset_path: Isaac/People/Characters/
+        semantic_labels:
+        - [class, character]
+        routines:
+        - stop:
+            time_range: [1.0, 1.0]
+        triggers:
+        - time_trigger:
+            time: 2.0
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Receiver/Pack]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Receiver/Wait]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Receiver/Receive]
+        - event_trigger:
+            event: Receiver.Pack
+            priority: 10
+            behavior:
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Receiver/Pack]
+            - stop:
+                time_range: [5.0, 10.0]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Receiver/Wait]
+            - patrol:
+                speed_range: [1.0, 1.2]
+                target_prims: [/Waypoints/Receiver/Receive]

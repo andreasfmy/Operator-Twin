@@ -8,6 +8,7 @@
   <buildtool_depend>ament_python</buildtool_depend>
   <depend>rclpy</depend>
   <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
   <depend>operator_twin_msgs</depend>
   <export>
     <build_type>ament_python</build_type>
