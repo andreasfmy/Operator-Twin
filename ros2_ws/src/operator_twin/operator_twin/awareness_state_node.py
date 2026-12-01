@@ -33,7 +33,13 @@ class AwarenessStateNode(Node):
         b = lambda_dec * (1 - V)    (tasa de olvido)
         dA/dt = a * (1 - A) - b * A
 
-    V = campo_de_vision * factor_distancia * fraccion_visible, en [0, 1].
+    V = factor_angular * fraccion_visible, en [0, 1], con
+        factor_angular = 1 - |phi| / fov_half_angle  (0 fuera del campo de vision)
+    Adaptacion de Haug et al. (2026): 1 en el centro de la mirada y 0 en el
+    limite del campo visual, con caida lineal en el angulo para abarcar toda
+    la vision periferica (fov_half_angle = 90 grados).
+    El factor de distancia es opcional (use_distance, desactivado por defecto)
+    y solo se usa como analisis de sensibilidad.
 
     Lanzar con use_sim_time:=true junto a Isaac Sim.
     """
@@ -45,6 +51,8 @@ class AwarenessStateNode(Node):
         self.declare_parameter("lambda_acq", 1.0)      # 1/s
         self.declare_parameter("lambda_dec", 0.1)      # 1/s
         self.declare_parameter("fov_half_angle", 90.0) # grados
+        # Factor de distancia: fuera del modelo base, solo para sensibilidad
+        self.declare_parameter("use_distance", False)
         self.declare_parameter("d50", 8.0)             # m, factor distancia = 0.5
         self.declare_parameter("d_width", 1.5)         # m, suavidad de la caida
         self.declare_parameter("max_dt", 0.5)          # s, hueco maximo aceptado
@@ -222,9 +230,13 @@ class AwarenessStateNode(Node):
         if fraction <= 0.0:
             return 0.0                    # totalmente ocluido
         half = math.radians(self.get_parameter("fov_half_angle").value)
-        if abs(relative_angle) >= half:
+        if half <= 0.0 or abs(relative_angle) >= half:
             return 0.0                    # fuera del campo de vision
-        return self.distance_factor(distance) * fraction
+        # 1 en el centro de la mirada, 0 en el limite del campo visual
+        V = (1.0 - abs(relative_angle) / half) * fraction
+        if self.get_parameter("use_distance").value:
+            V *= self.distance_factor(distance)
+        return V
 
     # ------------------------------------------------------------------
     def integrate(self, agent_id, V, dt):
